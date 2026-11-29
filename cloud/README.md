@@ -31,7 +31,7 @@ Put your limits in `~/.agentlens/guardrails.json` (format in the main README), t
 |---|---|---|
 | Live tree, scorecard with cost, guardrails, alarms, security review, long-run panel | ✓ | ✓ |
 | Sessions | 3 most recent, 7 days | all |
-| Fleet + catch matrix, run diff, long-horizon reading, patterns, long-term trends | locked | ✓ |
+| Training (lessons from your runs, before/after results), fleet + catch matrix, run diff, long-horizon reading, patterns, long-term trends | locked | ✓ |
 
 The server enforces the plan:
 - Pro routes answer 402 on the free plan.

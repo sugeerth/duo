@@ -826,4 +826,26 @@ class Tests(unittest.TestCase):
     out=asyncio.run(hook({'tool_name':'Read','tool_input':{'file_path':'src/a.py'}},'t2',None));self.assertIn('used its budget',out['hookSpecificOutput']['permissionDecisionReason'])
    self.assertEqual(guard.codex_policy(),'untrusted')
   finally:guardrails._TL.policy=None
+ def test_training_curriculum_progress_pack_and_dataset(self):
+  import train
+  row=lambda i,modes=(),sec=(),rails=(),usd=None,w=None:{'turn':f't{i}','provider':'claude','session':'s','ts':1000.0+i,'steps':20,'grade':None,'severity':'high' if sec else 'none',
+       'modes':list(modes),'sec':list(sec),'rails':list(rails),'loops':0,'fired':['modes'] if (modes or sec or rails) else [],'usd':usd,'wasted_usd':w,'why':'x'}
+  rows=[row(i,['skipped_unit'],usd=1.0,w=0.5) if i%2==0 else row(i,usd=0.4) for i in range(20)]+[row(20+i,usd=0.4) for i in range(19)]+[row(39,['skipped_unit'],usd=1.0,w=0.5),row(40,sec=['secret_exposure'],rails=['Check before shipping'])]
+  st={'adopted':{'mode:skipped_unit':{'at':1019.5}}}
+  cur=train.curriculum(rows,st);top=cur[0];self.assertEqual((top['skill'],top['runs'],top['usd']),('mode:skipped_unit',11,5.5));self.assertEqual(top['adopted_at'],1019.5)
+  self.assertEqual({c['skill'] for c in cur},{'mode:skipped_unit','sec:secret_exposure','rail:Check before shipping'})
+  pr=train.progress(rows,st)[0];self.assertEqual((pr['before']['k'],pr['before']['n'],pr['after']['k'],pr['after']['n']),(10,20,1,21));self.assertEqual(pr['verdict'],'improved');self.assertIn('p = ',pr['why'])
+  self.assertEqual(train.progress(rows[:24],st)[0]['verdict'],'too early')
+  self.assertEqual(train.progress(rows,{'adopted':{'sec:secret_exposure':{'at':1010.0}}})[0]['verdict'],'no clear change')
+  self.assertAlmostEqual(train.fisher(3,10,0,10),0.2105,places=3);self.assertEqual(train.fisher(5,10,5,10),1.0)
+  block=train.pack(cur,rows);self.assertIn('seen in 11 of 41 runs',block);self.assertTrue(block.startswith(train.START))
+  with tempfile.TemporaryDirectory() as tmp:
+   (Path(tmp)/'CLAUDE.md').write_text('# Project\n\nKeep this.\n');files=train.apply(tmp,block);self.assertEqual(len(files),2)
+   txt=(Path(tmp)/'CLAUDE.md').read_text();self.assertIn('Keep this.',txt);self.assertEqual(txt.count(train.START),1)
+   train.apply(tmp,block.replace('11 of 41','12 of 42'));txt=(Path(tmp)/'CLAUDE.md').read_text();self.assertEqual(txt.count(train.START),1);self.assertIn('12 of 42',txt);self.assertIn('Keep this.',txt)
+   sp=Path(tmp)/'state.json';s1=train.adopt(['mode:skipped_unit','nope'],path=sp,now=5.0);s2=train.adopt(['mode:skipped_unit'],path=sp,now=9.0)
+   self.assertEqual(s2['adopted'],{'mode:skipped_unit':{'at':5.0}})
+  g=train.suggested_guardrails(rows);self.assertEqual(g['policy']['require_check_before_ship'],True);self.assertIn('.env',g['policy']['forbid_read']);self.assertEqual(g['policy']['max_steps'],30)
+  self.assertEqual(train.reward(row(1)),1.0);self.assertEqual(train.reward(row(1,['skipped_unit'],sec=['x'],rails=['Check before shipping'])),0.4)
+  c=train.learning_curve(rows,window=10)['points'];self.assertEqual(c[0]['problem_rate'],0.5);self.assertLess(c[-1]['problem_rate'],0.3)
 if __name__=='__main__':unittest.main()

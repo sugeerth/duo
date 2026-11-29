@@ -160,6 +160,14 @@ The long-run panel draws all three under the bursts: an icicle of the subdivisio
 - Enforcement points: AgentLens's own terminal (the Claude hook and every Codex approval), and Claude Code itself through a `PreToolUse` hook that the cloud watcher installs (`agentlens-send.py guard on`).
 - Limits: the cost budget is enforced live only where token counts arrive during the run (Claude in the AgentLens terminal); elsewhere it is checked after the run. Codex CLI sessions outside AgentLens are reported, not blocked.
 
+**Training** (`train.py`, the Training tab): Claude's and Codex's weights are not yours to change, but their standing instructions and guardrails are. AgentLens trains that policy from your own runs, with the evaluation built in.
+- `agentlens --train` lists what the agent keeps getting wrong, most costly first: each failure mode, broken guardrail, high-severity security category and loop, with the runs it hit and the dollars spent after the mistake. Each has one rule that addresses it.
+- `agentlens --train apply [REPO]` writes the rules, with their evidence, into a managed section of `CLAUDE.md` and `AGENTS.md`, and records when.
+- After that, each taught rule's failure rate is compared before and after: 95% intervals for display, and a two-sided Fisher exact test for the verdict. It says "improved" only at p < 0.05 with at least 8 runs since; otherwise "too early" or "no clear change".
+- This is a before/after comparison, not a controlled experiment: a change in the tasks you give the agent moves the rate too.
+- It also suggests guardrails from your history: budgets 25% above what 90% of your clean runs needed.
+- `agentlens --export-train FILE` writes every run as an episode with a reward per step and a return per run, for reward-filtered imitation or offline RL on models whose weights you can train. The rewards are shaped from AgentLens's detectors, not from an environment, and each record says so. AgentLens does not fine-tune anything itself.
+
 **Scorecard**: under the tree, each agent's run on seven factors side by side: cost, time, tool calls, failed calls, security, guardrails, quality. A factor with a guardrail shows a meter against its limit.
 
 **The viewer** opens on the tree of the selected run with its verdict underneath. Everything else sits behind five tabs: This run, Reasoning & memory, Security (with a count of high and critical findings), All runs, Over time. In the tree, each line is an agent's run on a shared clock and each dot is a tool call: looking above the line, changing and checking below it. A number in a dot is that many calls in a row, and the steps that matter are named.

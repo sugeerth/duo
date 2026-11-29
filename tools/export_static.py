@@ -52,7 +52,8 @@ def build(db,out,current=None,max_payload=4000):
                 if x:x=dict(x);x['text']=str(x.get('text') or '')[:max_payload];P[str(e['id'])]=x
         pays[sid]=P
     routes={}
-    for path,fn in (('/fleet',lambda:fleet.snapshot(st)),('/facets',lambda:facets.snapshot(st)),('/longterm',lambda:longterm.snapshot(st))):
+    import train
+    for path,fn in (('/fleet',lambda:fleet.snapshot(st)),('/facets',lambda:facets.snapshot(st)),('/longterm',lambda:longterm.snapshot(st)),('/training',lambda:train.snapshot(st))):
         try:routes[path]=fn()
         except Exception as exc:routes[path]={'error':str(exc)}
     try:

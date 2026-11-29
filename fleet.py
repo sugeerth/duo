@@ -78,7 +78,8 @@ def run_row(tid,p,t,meta,guard_hits,cost=None,rails=None):
             'prompt':(t.get('prompt') or '')[:140],'steps':len(steps),'failed':sum(s.get('ok') is False for s in steps),
             'grade':grade,'severity':sev,'modes':[m['mode'] for m in hz['modes']],'milestones':[ms['reached'],ms['total'],ms['source']],
             'loops':len(rd['loops']) if rd else 0,'guard':guard_hits,'usd':(cost or {}).get('usd'),'wasted_usd':(cost or {}).get('after_decisive_usd'),
-            'rails':[r['label'] for r in (rails or {}).get('rules',[]) if r['status']=='violated'],'phases':phases,'marks':marks,
+            'rails':[r['label'] for r in (rails or {}).get('rules',[]) if r['status']=='violated'],
+            'sec':sorted({f['category'] for f in sec['findings'] if security.SEV_RANK.get(f['severity'],0)>=3}),'phases':phases,'marks':marks,
             'fired':[k for k in INSTRUMENTS if fired[k]],'risk':sum(WEIGHT[k] for k in INSTRUMENTS if fired[k]),
             'look_first':first.get('ref'),'why':finding(hz,sec,rd,fired,grade,first,rails)}
 

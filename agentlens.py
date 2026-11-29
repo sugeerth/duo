@@ -32,6 +32,7 @@ import analysis
 import longrun
 import horizon
 import fleet
+import train
 import cost as costmod
 import guardrails
 import rundiff
@@ -683,6 +684,31 @@ def post_to_turn(tid,kind,provider,**fields):
         if row and row[0]!=HUB.session_id:HUB.store.add_event(row[0],{'type':kind,'provider':provider,'turn_id':tid,**fields})
     except Exception:pass
 
+def train_cmd(argv):
+    """agentlens --train [adopt SKILL... | apply [REPO]]"""
+    if not HUB.store:print('Trace DB is off.');return 1
+    snap=train.snapshot(HUB.store);cur=snap['curriculum']
+    if argv and argv[0]=='adopt':
+        want=[c['skill'] for c in cur if not c['adopted_at']] if argv[1:]==['all'] else argv[1:]
+        bad=[k for k in want if k not in train.LESSON]
+        if bad or not want:print('Name the skills to mark as taught (or "all"). Known here: '+', '.join(c['skill'] for c in cur));return 1
+        train.adopt(want);print(f"Marked as taught now: {', '.join(want)}. Before/after is measured from this moment; {train.MIN_AFTER} runs are needed for a verdict.");return 0
+    if argv and argv[0]=='apply':
+        if not snap['pack']:print('Nothing to teach yet: no recorded run has a problem.');return 1
+        repo=Path(argv[1] if len(argv)>1 else '.').resolve();files=train.apply(repo,snap['pack'])
+        train.adopt([c['skill'] for c in cur[:8]]);print('Wrote the lessons to '+(', '.join(files) or 'nothing (already up to date)')+' and marked them as taught.');return 0
+    print(f"{snap['runs']} recorded runs, {snap['problems']} with a problem."+(f" ${snap['at_stake_usd']:.2f} was spent after the mistakes not yet taught." if snap['at_stake_usd'] else ''))
+    if not cur:print('Nothing to teach: no run has a problem the detectors can see.');return 0
+    print('\nWhat to teach, most costly first:')
+    for c in cur:print(f"  {c['skill']:<34} {c['runs']:>3} runs"+(f"  ${c['usd']:.2f}" if c['usd'] else '        ')+('  taught' if c['adopted_at'] else '')+f"\n      {c['rule']}")
+    if snap['progress']:
+        print('\nDid the teaching work?')
+        for p in snap['progress']:
+            b,a=p['before'],p['after'];f=lambda x:'–' if x['rate'] is None else f"{100*x['rate']:.0f}% ({x['k']}/{x['n']})"
+            print(f"  {p['name']:<32} before {f(b)}  after {f(a)}  -> {p['verdict']}: {p['why']}")
+    print('\nNext: agentlens --train apply [REPO] writes these lessons into CLAUDE.md and AGENTS.md; agentlens --export-train FILE writes the reward-labelled dataset.')
+    return 0
+
 def read_turn(turn_id,provider=None,reader_provider='claude',hints=True,timeout=240,question=None):
     """LLM trace reader (reader.py) over one stored turn: summary, MAST tags, suspects, benchmark-scored labels.
     Emits reader.read (or reader.ask with --ask) with the measured calibration attached, for the viewer's reader card."""
@@ -816,6 +842,8 @@ def main():
     parser.add_argument('--proposals',action='store_true',help='List proposals and their status')
     parser.add_argument('--apply',metavar='ID',help='Write a proposal into its repo files (local only)')
     parser.add_argument('--pr',metavar='ID',help='Open a DRAFT PR for a proposal (branch, commit, push, gh pr create)')
+    parser.add_argument('--train',nargs='*',metavar='ARG',help='Train the agents from recorded runs: no argument shows the curriculum and progress; adopt SKILL...; apply [REPO]')
+    parser.add_argument('--export-train',metavar='FILE',help='Export every run as an episode with rewards (JSONL) for training open models')
     parser.add_argument('--export-rl',metavar='FILE',help='Export preference/RL data (JSONL) from the trace DB')
     parser.add_argument('--format',choices=['dpo','kto'],default='dpo',help='With --export-rl')
     parser.add_argument('--export-otel',metavar='FILE',help='Export traces as OTLP/JSON with OTel GenAI attributes')
@@ -842,7 +870,7 @@ def main():
     HUB.attach_store(open_store())
     if args.only and (args.both or args.separate):parser.error('--only conflicts with --both/--separate')
     prompt=' '.join(args.prompt)
-    if (args.propose is not None or args.apply or args.pr or args.export_rl or args.export_otel or args.fork or args.fork_step or args.read_turn) and not HUB.store and not args.proposals:
+    if (args.propose is not None or args.apply or args.pr or args.export_rl or args.export_otel or args.fork or args.fork_step or args.read_turn or args.train is not None or args.export_train) and not HUB.store and not args.proposals:
         print('Trace DB is off (AGENTLENS_TRACE_DB=off); this command needs it.');return 1
     if args.evalset is not None:return evalset_cli(args.evalset)
     if args.replay is not None:return replay(args.replay or None,args.no_lessons,args.timeout,{'codex':args.codex_model,'claude':args.claude_model},args.holdout)
@@ -889,6 +917,10 @@ def main():
         for title,sid,n in done:print(f'{n:>4} turns  {sid}  {title[:70]}')
         print(f'Imported {len(done)} conversation(s). Open the viewer (python3 tools/serve_viewer.py) and pick a "chat:" session.' if done else 'No conversations with user messages found.')
         return 0
+    if args.train is not None:return train_cmd(args.train)
+    if args.export_train:
+        if not HUB.store:print('Trace DB is off.');return 1
+        n=train.dataset(HUB.store,args.export_train);print(f'Wrote {n} episodes with rewards to {args.export_train}. Rewards are shaped from AgentLens detectors, not from an environment.');return 0
     if args.read_turn:return read_turn(args.read_turn,reader_provider=args.reader,timeout=args.timeout,question=args.ask)
     if args.fork_step:return fork_step(args.fork_step[0],args.fork_step[1],args.edit,max(1,args.samples),args.timeout)
     if args.fork:return fork(args.fork,args.samples,args.timeout)
@@ -947,6 +979,8 @@ def chat():
     HUB.routes['/facets']=lambda q=None:facets.snapshot(HUB.store)
     HUB.routes['/fleet']=lambda q=None:fleet.snapshot(HUB.store)
     HUB.routes['/diff']=lambda q=None:rundiff.snapshot(HUB.store,q or {})
+    HUB.routes['/training']=lambda q=None:train.snapshot(HUB.store)
+    HUB.post_routes['/training/adopt']=lambda body:{'adopted':sorted(train.adopt([str(k) for k in (body.get('skills') or [])][:40])['adopted'])}
     HUB.routes['/next']=next_preview
     HUB.post_routes['/lessons']=lessons_update
     HUB.routes['/filemap']=lambda q=None:file_map_data()

@@ -247,7 +247,7 @@ section:not(.open){padding-top:9px;padding-bottom:9px}
 .tabs button{border:0;background:none;font:inherit;font-size:13.5px;color:var(--text-2);padding:8px 12px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;border-radius:6px 6px 0 0}
 .tabs button:hover{color:var(--text);background:var(--hover)}.tabs button[aria-pressed="true"]{color:var(--text);font-weight:650;border-bottom-color:var(--text)}.tabs button:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .tab-n[hidden]{display:none}.tab-n{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:var(--critical);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;margin-left:4px}
-#evalTreeSec[data-tabon="run"] [data-tab]:not([data-tab="run"]):not(button),#evalTreeSec[data-tabon="think"] [data-tab]:not([data-tab="think"]):not(button),#evalTreeSec[data-tabon="security"] [data-tab]:not([data-tab="security"]):not(button),#evalTreeSec[data-tabon="fleet"] [data-tab]:not([data-tab="fleet"]):not(button),#evalTreeSec[data-tabon="trends"] [data-tab]:not([data-tab="trends"]):not(button){display:none!important}
+#evalTreeSec[data-tabon="run"] [data-tab]:not([data-tab="run"]):not(button),#evalTreeSec[data-tabon="think"] [data-tab]:not([data-tab="think"]):not(button),#evalTreeSec[data-tabon="security"] [data-tab]:not([data-tab="security"]):not(button),#evalTreeSec[data-tabon="fleet"] [data-tab]:not([data-tab="fleet"]):not(button),#evalTreeSec[data-tabon="trends"] [data-tab]:not([data-tab="trends"]):not(button),#evalTreeSec[data-tabon="train"] [data-tab]:not([data-tab="train"]):not(button){display:none!important}
 #evalTreeSec:not(.railview) #railZoom{display:none}
 .run-below{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start;margin-top:14px}.run-below .vcard,.run-below .rail-summary{margin-top:0}.run-below .rail-summary{grid-template-columns:1fr}
 @media(max-width:900px){.run-below{grid-template-columns:1fr}}
@@ -263,6 +263,11 @@ section:not(.open){padding-top:9px;padding-bottom:9px}
 .gr-t{border-collapse:collapse;width:100%;min-width:620px;font-size:12.5px}.gr-t th,.gr-t td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--grid);vertical-align:top}.gr-t th{font-size:11px;color:var(--muted);font-weight:600}.gr-t tr:last-child td{border-bottom:0}
 .gr-t td.num{font-variant-numeric:tabular-nums}.gr-bad td{background:color-mix(in srgb,var(--critical) 7%,transparent)}.gr-s{font-size:11px;font-weight:650;border-radius:99px;padding:1px 8px;border:1px solid var(--line)}.gr-s.bad{color:#fff;background:var(--critical);border-color:var(--critical)}.gr-s.ok{color:var(--good-text,var(--good))}
 .gr-empty{border:1px dashed var(--line);border-radius:10px;padding:14px;font-size:13px;max-width:760px}.gr-empty pre{margin:10px 0 0;font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto}.gr-blk{font-size:13px;margin:0 0 10px}
+.tab-n.tab-q{background:var(--text-2)}
+.tr-t td{vertical-align:top;padding:8px}.tr-t b{font-weight:600}.tr-rule{color:var(--text-2);min-width:260px;max-width:420px;line-height:1.4;white-space:normal}.tr-t td:last-child{white-space:nowrap}.tr-t{min-width:900px}.tr-n{display:block;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.tr-bar{display:block;width:120px;height:8px;border-radius:4px;background:var(--grid);overflow:hidden;margin:4px 0 2px}.tr-bar i{display:block;height:100%;background:var(--codex);border-radius:4px}
+.tr-pack{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin-top:4px}@media (max-width:900px){.tr-pack{grid-template-columns:1fr}}.tr-pack>div{min-width:0}
+.tr-pack pre{margin:0;font-size:12px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;max-height:340px;white-space:pre-wrap}.tr-basis{margin:8px 0 0;padding-left:18px;font-size:12px;color:var(--text-2);line-height:1.5}
 details.rdr summary{cursor:pointer;color:var(--text-2);font-size:12.5px}details.rdr[open] summary{margin-bottom:6px}
 .hz{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.hz h5{margin:0 0 2px;font:700 10.5px/1.9 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:var(--muted)}
 .hz .hzm{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:4px}.hz .hzm span b{color:var(--critical);font-weight:600}.hz svg g[data-lref]{cursor:pointer}
@@ -305,6 +310,7 @@ details.rdr summary{cursor:pointer;color:var(--text-2);font-size:12.5px}details.
       <button data-tab="think" aria-pressed="false">Reasoning &amp; memory</button>
       <button data-tab="security" aria-pressed="false">Security &amp; guardrails <span class="tab-n" id="tabSec" hidden></span></button>
       <button data-tab="fleet" aria-pressed="false">All runs</button>
+      <button data-tab="train" aria-pressed="false">Training <span class="tab-n tab-q" id="tabTrain" hidden></span></button>
       <button data-tab="trends" aria-pressed="false">Over time</button>
     </nav>
     <div id="alarms" class="alarms" aria-live="polite"></div>
@@ -351,6 +357,8 @@ details.rdr summary{cursor:pointer;color:var(--text-2);font-size:12.5px}details.
     <div id="failModes"></div>
     <div class="tw-head"><h3>Patterns across runs</h3><span class="sub">Every stored run, all sessions, placed on one map by what it did (action mix, length, failures, repeats, loops, stalls, progress, test edits) and grouped into clusters labelled by what sets them apart. The recipe today's observability tools use, computed without model calls, so every label is explainable. Click a cluster or a point.</span></div>
     <div id="patterns"></div>
+    <div class="tw-head"><h3>Training: teach the agents from their own runs</h3><span class="sub">Claude and Codex cannot be retrained by you, but their standing instructions and guardrails can. Each recurring mistake becomes one rule for CLAUDE.md and AGENTS.md. After a rule is taught, its failure rate is measured before and after, and it is called improved only when the difference is larger than chance.</span></div>
+    <div id="trainPanel"></div>
     <div class="tw-head"><h3>Conversation memory</h3><span class="sub">The chat session as memory: each row is a turn, and filled cells are the earlier turns it still carried in its context. The bar is how much was carried in (≈ tokens). Click a row to open that turn.</span></div>
     <div id="convMem"></div>
     <div class="tw-head"><h3>Over time: every stored session</h3><span class="sub">Each model across all turns in the trace DB. A change is stated only when it survives a significance test corrected for every test shown (Benjamini-Hochberg, q &lt; 0.05).</span></div>
@@ -1607,13 +1615,14 @@ function horizonViz(t,p,W){
 }
 // Paywall (AgentLens Cloud only: the server sets window.AGENTLENS_PAYWALL; locally nothing is locked).
 const PW=k=>((window.AGENTLENS_PAYWALL||{}).locked||[]).includes(k);
-const PW_INFO={fleet:['Fleet and catch matrix','Every run you have recorded as one strip, and which instrument caught each problem. See the runs that passed the grade and still went wrong.'],
+const PW_INFO={training:['Training','Turn recurring mistakes into rules for CLAUDE.md and AGENTS.md, and see with before-and-after numbers whether each rule worked.'],
+  fleet:['Fleet and catch matrix','Every run you have recorded as one strip, and which instrument caught each problem. See the runs that passed the grade and still went wrong.'],
   patterns:['Patterns across runs','Every run placed on one map by what it did, grouped into labelled clusters, so recurring behaviour stands out.'],
   longterm:['Long-term trends','Each model across every stored session, with a change stated only when it survives a significance test.'],
   horizon:['Long-horizon reading','Plan milestones, nine named long-horizon failure modes at their step, and the run folded into phases.']};
 function paywallHtml(k,small){const [t,d]=PW_INFO[k]||['Pro feature',''],pr=(window.AGENTLENS_PAYWALL||{}).price||'';
   return `<div class="pw${small?' pw-s':''}"><div class="pw-ghost" aria-hidden="true">${'<i></i>'.repeat(small?4:9)}</div><div class="pw-body"><span class="pw-tag">PRO</span><b>${esc(t)}</b><p>${esc(d)}</p>${(window.AGENTLENS_PAYWALL||{}).payments===false?'<span class="pw-soon">Pro is coming soon</span>':`<button class="pw-go" data-upgrade="${esc(k)}">Unlock with Pro${pr?' · '+esc(pr):''}</button>`}</div></div>`}
-function paywall(k){const host=document.getElementById({fleet:'fleet',patterns:'patterns',longterm:'longTerm'}[k]);if(host)host.innerHTML=paywallHtml(k)}
+function paywall(k){const host=document.getElementById({fleet:'fleet',patterns:'patterns',longterm:'longTerm',training:'trainPanel'}[k]);if(host)host.innerHTML=paywallHtml(k)}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-upgrade]');if(!b)return;b.disabled=true;b.textContent='Opening checkout…';
   try{const r=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json','X-AgentLens':'1'},body:'{}'});const j=await r.json();
     if(j.url){location.href=j.url;return}b.textContent=j.error||'Checkout is not available right now'}catch(_){b.textContent='Checkout is not available right now'}});
@@ -1732,9 +1741,57 @@ function renderGuardrails(t){
     ${G.rules.some(r=>r.status==='unset')?`<p class="sub" style="margin:6px 0 0">Not set: ${G.rules.filter(r=>r.status==='unset').map(r=>esc(r.label.toLowerCase())).join(', ')}.</p>`:''}</div>`).join('');
 }
 document.getElementById('guardPanel').addEventListener('click',e=>{const b=e.target.closest('[data-vref]');if(b){setTab('run');openRef(+b.dataset.vref)}});
+// Training (train.py /training): what to teach, whether teaching worked, and the lessons to paste.
+let TR=null,TR_AT=0;
+async function fetchTraining(){if(PW('training')){paywall('training');return}try{const r=await fetch('/training');if(r.ok){TR=await r.json();TR_AT=Date.now();renderTraining()}}catch(e){}}
+function trainCurve(T){
+  const pts=T.curve.points;if(pts.length<2)return '<div class="empty">The learning curve appears after a few more runs.</div>';
+  const host=document.getElementById('trainPanel'),W=Math.max(560,Math.min(980,host.clientWidth-2)),H=190,ml=44,mr=16,mt=26,mb=28;
+  const x=d3.scaleLinear().domain([pts[0].i,pts.at(-1).i]).range([ml,W-mr]),ymax=Math.max(.1,d3.max(pts,d=>d.problem_rate)),y=d3.scaleLinear().domain([0,Math.min(1,ymax*1.15)]).range([H-mb,mt]);
+  let g=`<svg width="${W}" height="${H}" role="img" aria-label="Share of runs with a problem, over time">`;
+  y.ticks(4).forEach(v=>{g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${ml-6}" y="${y(v)+3.5}" text-anchor="end" class="mut" style="font-size:10.5px">${Math.round(100*v)}%</text>`});
+  const byT=[...T.adopted].sort((a,b)=>a.at-b.at),marks=[];byT.forEach(a=>{const k=pts.find(d=>d.ts>=a.at);if(!k)return;const last=marks.at(-1);if(last&&last.i===k.i)last.n++;else marks.push({i:k.i,n:1})});
+  marks.forEach(m=>{g+=`<line x1="${x(m.i)}" x2="${x(m.i)}" y1="${mt-8}" y2="${H-mb}" stroke="var(--text)" stroke-width="1"/><text x="${x(m.i)+5}" y="${mt-10}" class="mut" style="font-size:10.5px;fill:var(--text)">${m.n} rule${m.n===1?'':'s'} taught</text>`});
+  g+=`<path d="${d3.line().x(d=>x(d.i)).y(d=>y(d.problem_rate))(pts)}" fill="none" stroke="var(--codex)" stroke-width="2" stroke-linejoin="round"/>`;
+  const e=pts.at(-1);g+=`<circle cx="${x(e.i)}" cy="${y(e.problem_rate)}" r="4" fill="var(--codex)" stroke="var(--panel)" stroke-width="2"/><text x="${x(e.i)-8}" y="${y(e.problem_rate)-9}" text-anchor="end" style="font-size:11.5px;font-weight:650;fill:var(--text)">${Math.round(100*e.problem_rate)}% now</text>`;
+  pts.forEach(d=>{g+=`<rect x="${x(d.i)-Math.max(2,(W-ml-mr)/pts.length/2)}" y="${mt}" width="${Math.max(4,(W-ml-mr)/pts.length)}" height="${H-mt-mb}" fill="transparent"><title>run ${d.i}: ${Math.round(100*d.problem_rate)}% of the last ${T.curve.window} runs had a problem${d.usd!=null?' · '+usd(d.usd)+' per run':''}</title></rect>`});
+  g+=`<text x="${ml}" y="${H-8}" class="mut" style="font-size:10.5px">run ${pts[0].i}</text><text x="${W-mr}" y="${H-8}" text-anchor="end" class="mut" style="font-size:10.5px">run ${e.i}</text></svg>`;
+  return `<div class="rm-scroll">${g}</div><p class="sub" style="margin:2px 0 0">Share of the last ${T.curve.window} runs with a problem, run by run.</p>`}
+function trainDumbbell(p){
+  const W=260,H=34,x=v=>8+(W-16)*v,row=(d,yy,col)=>d.rate==null?'':`<line x1="${x(d.ci[0])}" x2="${x(d.ci[1])}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="2" opacity=".45"/><circle cx="${x(d.rate)}" cy="${yy}" r="4.5" fill="${col}" stroke="var(--panel)" stroke-width="1.5"/>`;
+  return `<svg width="${W}" height="${H}" role="img" aria-label="Failure rate before and after, with 95% intervals"><line x1="8" x2="${W-8}" y1="${H-4}" y2="${H-4}" stroke="var(--line)"/>${row(p.before,10,'var(--muted)')}${row(p.after,22,'var(--codex)')}</svg>`}
+function renderTraining(){
+  if(PW('training')){paywall('training');return}
+  const host=document.getElementById('trainPanel');if(!host)return;
+  if(!TR){host.innerHTML='<div class="empty">Reading every stored run…</div>';return}
+  const T=TR,cur=T.curriculum,todo=cur.filter(c=>!c.adopted_at),better=T.progress.filter(p=>p.verdict==='improved').length;
+  const tb=document.getElementById('tabTrain');tb.hidden=!todo.length;tb.textContent=todo.length;
+  if(!T.runs){host.innerHTML='<div class="empty">No recorded runs yet. Training starts once runs are stored.</div>';return}
+  if(!cur.length){host.innerHTML=`<div class="empty">Nothing to teach: none of the ${T.runs} recorded runs has a problem the detectors can see.</div>`;return}
+  const pc=v=>v==null?'–':Math.round(100*v)+'%',day=t=>new Date(t*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  const tiles=[[todo.length,`lesson${todo.length===1?'':'s'} to teach, from ${T.problems} of ${T.runs} runs with a problem`,todo.length?'fk-em':''],[T.adopted.length,`taught so far`,''],[better,`taught and measurably improved`,'']];
+  if(T.at_stake_usd)tiles.splice(1,0,[usd(T.at_stake_usd),'spent after mistakes that are not taught yet','']);
+  let h=`<div class="fk-tiles">${tiles.map(([v,l,c])=>`<div class="fk-tile ${c}"><div class="fk-v">${v}</div><div class="fk-l">${esc(l)}</div></div>`).join('')}</div>`;
+  h+=`<div class="fk-sec"><div class="fk-h"><b>Is the agent getting better?</b></div>${trainCurve(T)}</div>`;
+  if(T.progress.length){const VC={improved:'ok','too early':'muted','no clear change':'muted',worse:'bad'};
+    h+=`<div class="fk-sec"><div class="fk-h"><b>Did each lesson work?</b><span class="sub">Failure rate before and after it was taught, with 95% intervals. Grey = before, blue = after.</span></div><div class="fk-tw" style="max-height:none"><table class="fk-t tr-t"><thead><tr><th>Lesson</th><th>Taught</th><th class="fk-num">Before</th><th class="fk-num">After</th><th>0% → 100%</th><th>Result</th></tr></thead><tbody>`+
+      T.progress.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${day(p.adopted_at)}</td><td class="fk-num">${pc(p.before.rate)}<span class="tr-n">${p.before.k}/${p.before.n}</span></td><td class="fk-num">${pc(p.after.rate)}<span class="tr-n">${p.after.k}/${p.after.n}</span></td><td>${trainDumbbell(p)}</td><td><span class="gr-s ${VC[p.verdict]==='bad'?'bad':VC[p.verdict]==='ok'?'ok':''}">${esc(p.verdict)}</span><div class="sub" style="font-size:11.5px;margin-top:3px">${esc(p.why)}</div></td></tr>`).join('')+`</tbody></table></div></div>`}
+  const max=Math.max(1,...cur.map(c=>c.runs));
+  h+=`<div class="fk-sec"><div class="fk-h"><b>What to teach, most costly first</b><span class="sub">Each row is one recurring mistake and the rule that addresses it.</span>${todo.length?'<button class="fk-clear" data-tradopt="all">Mark all as taught</button>':''}</div><div class="fk-tw" style="max-height:none"><table class="fk-t tr-t"><thead><tr><th>Mistake</th><th>Runs affected</th><th class="fk-num">Spent after it</th><th>Rule to add</th><th></th></tr></thead><tbody>`+
+    cur.map(c=>`<tr><td><b>${esc(c.name)}</b>${c.examples[0]?`<div><button class="link" data-open-run2="${esc(c.examples[0].session||'')}|${esc(c.examples[0].turn)}">see an example</button></div>`:''}</td><td><span class="tr-bar"><i style="width:${100*c.runs/max}%"></i></span><span class="tr-n">${c.runs} of ${T.runs}</span></td><td class="fk-num">${c.usd?usd(c.usd):'–'}</td><td class="tr-rule">${esc(c.rule)}</td><td>${c.adopted_at?`<span class="gr-s ok">taught ${day(c.adopted_at)}</span>`:`<button class="vchip" data-tradopt="${esc(c.skill)}">Mark as taught</button>`}</td></tr>`).join('')+`</tbody></table></div></div>`;
+  const G=T.guardrails||{policy:{},basis:{}},gj=JSON.stringify(G.policy,null,2);
+  h+=`<div class="tr-pack"><div><div class="fk-h"><b>The lessons, ready to paste</b><span class="sub">For CLAUDE.md (Claude Code) and AGENTS.md (Codex). Or run <code>agentlens --train apply</code> in the repo.</span><button class="vchip" data-copy="${esc(T.pack||'')}">Copy</button></div><pre>${esc(T.pack||'')}</pre></div>`+
+    (Object.keys(G.policy).length?`<div><div class="fk-h"><b>Suggested guardrails</b><span class="sub">From your history, for <code>~/.agentlens/guardrails.json</code>.</span><button class="vchip" data-copy="${esc(gj)}">Copy</button></div><pre>${esc(gj)}</pre><ul class="tr-basis">${Object.entries(G.basis).map(([k,v])=>`<li><code>${esc(k)}</code>: ${esc(v)}</li>`).join('')}</ul></div>`:'')+`</div>`;
+  host.innerHTML=h;
+}
+document.getElementById('trainPanel').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent='Copied'}catch(_){c.textContent='Select the text to copy'}return}
+  const o=e.target.closest('[data-open-run2]');if(o){const [sid,tid]=o.dataset.openRun2.split('|');openRunAnywhere(sid,tid);return}
+  const a=e.target.closest('[data-tradopt]');if(!a||!TR)return;const skills=a.dataset.tradopt==='all'?TR.curriculum.filter(c=>!c.adopted_at).map(c=>c.skill):[a.dataset.tradopt];a.disabled=true;
+  try{const r=await fetch('/training/adopt',{method:'POST',headers:{'Content-Type':'application/json','X-AgentLens':'1'},body:JSON.stringify({skills})});if(!r.ok)throw 0;await fetchTraining()}catch(_){a.textContent='Needs a live AgentLens page';a.disabled=false}});
 // Tabs: the session's panels in five groups, one visible at a time.
 const TAB_OF={toolbar:'run',evalTree:'run',runBelow:'run',progressLane:'run',stepDiff:'run',envView:'run',timeWent:'run',longRun:'run',
-  reasonMem:'think',attrib:'think',convMem:'think',secPanel:'security',guardPanel:'security',fleet:'fleet',failModes:'fleet',patterns:'fleet',procGraph:'fleet',longTerm:'trends'};
+  reasonMem:'think',attrib:'think',convMem:'think',secPanel:'security',guardPanel:'security',fleet:'fleet',failModes:'fleet',patterns:'fleet',procGraph:'fleet',trainPanel:'train',longTerm:'trends'};
 function setTab(name){const sec=document.getElementById('evalTreeSec');sec.dataset.tabon=name;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===name)));
   try{localStorage.setItem('agentlens-tab',name)}catch(e){}}
 (function(){const sec=document.getElementById('evalTreeSec');sec.querySelector('.tree-toolbar').dataset.tab='run';
@@ -2379,7 +2436,7 @@ function readerCard(t){
 document.getElementById('verdictCard').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{navigator.clipboard.writeText(b.dataset.copy);b.textContent='copied ✓'}catch(_){}});
 function renderTurnReading(D){renderTitle(D);
   if(PENDING_TURN&&D.allTurns.some(u=>u.id===PENDING_TURN)){TREE.follow=false;TREE.turn=PENDING_TURN;PENDING_TURN=null;document.getElementById('treeFollow').setAttribute('aria-pressed','false');setTimeout(schedule,0)}
-  renderFailModes(D);if(!FC||Date.now()-FC_AT>60000){FC_AT=Date.now();fetchFacets()}else renderPatterns();if(!FL||Date.now()-FL_AT>60000){FL_AT=Date.now();fetchFleet()}else renderFleet();
+  renderFailModes(D);if(!FC||Date.now()-FC_AT>60000){FC_AT=Date.now();fetchFacets()}else renderPatterns();if(!FL||Date.now()-FL_AT>60000){FL_AT=Date.now();fetchFleet()}else renderFleet();if(!TR||Date.now()-TR_AT>60000){TR_AT=Date.now();fetchTraining()}else renderTraining();
   const t=D.turns.find(t=>t.id===TREE.turn),card=document.getElementById('verdictCard'),host=document.getElementById('timeWent');
   if(!t){card.innerHTML='';renderAlarms(null);renderGuardrails(null);renderProgressLane(null);renderSecurity(null);renderProcGraph(null,D);renderEnv(null,D);renderLongRun(null);renderReasonMem(null);renderAttribution(null);renderConvMem(D);if(!LT)fetchLongterm();else renderLongTerm();host.innerHTML='<div class="empty">Time budgets appear once a turn finishes.</div>';return}
   renderAlarms(t);renderGuardrails(t);card.innerHTML=cardHtml([...verdictCard(t),...suspectLines(t),...(costLine(t).length?costLine(t):spendLine(t))])+readerCard(t);renderProgressLane(t);renderSecurity(t);renderProcGraph(t,D);renderEnv(t,D);renderLongRun(t);renderReasonMem(t);renderAttribution(t);renderConvMem(D);if(!LT||Date.now()-LT_AT>30000){LT_AT=Date.now();fetchLongterm()}else renderLongTerm();
