@@ -84,7 +84,7 @@ tr.sel td{background:var(--hover);box-shadow:inset 0 1px var(--text-2),inset 0 -
 .tip{position:absolute;pointer-events:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.14);display:none;z-index:50;max-width:340px;white-space:normal}
 .tip b{font-weight:600}
 #drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12);z-index:40;transform:translateX(105%);transition:transform .18s ease;display:flex;flex-direction:column}
-#drawer.open{transform:none}
+#drawer.open{transform:none}#drawer.wide{width:min(1120px,100vw)}
 #drawer .dh{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
 #drawer .db{overflow:auto;padding:12px 16px 40px;font-size:13px}
 #drawer h3{font-size:13px;margin:14px 0 6px;color:var(--text-2);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
@@ -272,6 +272,9 @@ section:not(.open){padding-top:9px;padding-bottom:9px}
 .cr-t .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;width:130px}.cr-sh{display:block;color:var(--muted);font-size:11px}.cr-d{color:var(--text-2);margin-top:2px;overflow-wrap:anywhere}.cr-d i{font-style:normal;font-weight:650;color:var(--muted);display:inline-block;width:16px}
 .cr-bar{display:block;height:6px;width:110px;margin:5px 0 0 auto;background:var(--grid);border-radius:3px;overflow:hidden}.cr-bar i{display:block;height:100%;background:var(--text-2);border-radius:3px}.cr-bar i.neg{background:color-mix(in srgb,var(--text-2) 35%,var(--panel))}
 .cr-tot td{border-top:1px solid var(--text-2)}.cr-dec td:first-child{box-shadow:inset 3px 0 0 var(--critical)}
+.dv-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:14px 0 8px}.dv-head h4{margin:0;font-size:16px;font-weight:650;line-height:1.3;max-width:70ch;text-wrap:balance}
+.dv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}@media (max-width:860px){.dv-grid{grid-template-columns:1fr}}.dv-grid .vcard{margin-top:0}
+#dBody svg rect[data-tip]{cursor:default}#dBody svg rect[data-tip]:hover,#dBody svg rect[data-tip]:focus{fill:color-mix(in srgb,var(--text) 6%,transparent);outline:none}
 details.rdr summary{cursor:pointer;color:var(--text-2);font-size:12.5px}details.rdr[open] summary{margin-bottom:6px}
 .hz{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.hz h5{margin:0 0 2px;font:700 10.5px/1.9 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:var(--muted)}
 .hz .hzm{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:4px}.hz .hzm span b{color:var(--critical);font-weight:600}.hz svg g[data-lref]{cursor:pointer}
@@ -667,7 +670,7 @@ document.addEventListener('mousemove',ev=>{
 const drawer=document.getElementById('drawer');
 document.getElementById('dClose').onclick=()=>drawer.classList.remove('open');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')drawer.classList.remove('open')});
-function openDrawer(title,html){document.getElementById('dTitle').innerHTML=title;document.getElementById('dBody').innerHTML=html;drawer.classList.add('open');hydrate()}
+function openDrawer(title,html){drawer.classList.remove('wide');document.getElementById('dTitle').innerHTML=title;document.getElementById('dBody').innerHTML=html;drawer.classList.add('open');hydrate()}
 const sessQ=()=>S.session&&S.session!==current?'&session='+encodeURIComponent(S.session):'';  // stored sessions stream too, so ask by session id whenever it is not this server's own
 async function fetchPayload(id){try{const r=await fetch('/payload?id='+id+sessQ());return r.ok?await r.json():null}catch(e){return null}}
 function payloadSlot(id,label){return id?`<div class="pl" data-pl="${id}"><button class="link">${esc(label)}</button></div>`:''}
@@ -1689,37 +1692,75 @@ function diffLane(d){
   if(d.divergence){const x=X+d.divergence.pair*W;g+=`<line x1="${x-1}" x2="${x-1}" y1="8" y2="${H-14}" stroke="var(--text)" stroke-dasharray="3 3"/><text x="${x+3}" y="12" style="font-size:10.5px;fill:var(--text)">first divergence</text>`}
   if(d.cause&&d.cause.pair!=null){const x=X+d.cause.pair*W+cw/2,y=worse==='a'?ya-3:yb+20;g+=`<path d="M${x},${y}l5,${worse==='a'?-8:8}h-10z" fill="var(--critical)"/><text x="${x+7}" y="${worse==='a'?y-1:y+8}" style="font-size:10.5px;fill:var(--critical)">decisive</text>`}
   return `<div style="overflow-x:auto"><svg width="${w}" height="${H}" role="img" aria-label="The two runs' steps, aligned">${g}</svg></div>`}
-function creditBlock(d){
-  const C=d.credit;if(!C)return '';
-  const order=['usd','seconds','steps'].filter(k=>C.metrics[k]),NAMES={usd:'Dollars',seconds:'Time',steps:'Steps'};
-  const fmt=(k,v)=>k==='usd'?(v<0?'−':'')+usd(Math.abs(v)):k==='seconds'?(v<0?'−':'')+dur(Math.abs(v)*1000):(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v));
-  const one=k=>{const M=C.metrics[k],rows=M.rows.filter(r=>Math.abs(r.credit)>1e-9),mx=Math.max(1e-9,...rows.map(r=>Math.abs(r.credit))),W=C.worse.toUpperCase(),Bn=C.worse==='a'?'B':'A';
-    if(!rows.length)return `<p class="sub">The runs differ in path but not in ${NAMES[k].toLowerCase()}.</p>`;
-    return `<table class="cr-t"><thead><tr><th>Where the runs differ</th><th class="num">Extra in run ${W}</th></tr></thead><tbody>`+
-      rows.map(r=>`<tr${r.decisive?' class="cr-dec"':''}><td><b>steps ${r.from+1}${r.to>r.from?'–'+(r.to+1):''}</b>${r.decisive?' <span class="gr-s bad">decisive step</span>':''}<div class="cr-d"><i>${W}</i>${esc(r.worse_did)}</div><div class="cr-d"><i>${Bn}</i>${esc(r.better_did)}</div></td>
-        <td class="num"><b>${fmt(k,r.credit)}</b><span class="cr-sh">${Math.round(100*r.share)}% of the gap</span><span class="cr-bar"><i class="${r.credit<0?'neg':''}" style="width:${100*Math.abs(r.credit)/mx}%"></i></span></td></tr>`).join('')+
-      (M.rest?`<tr><td class="muted">${M.rest.n} smaller difference${M.rest.n===1?'':'s'}</td><td class="num">${fmt(k,M.rest.credit)}</td></tr>`:'')+
-      `<tr class="cr-tot"><td><b>All ${C.regions} differences together</b></td><td class="num"><b>${fmt(k,M.total)}</b></td></tr>`+
-      (Math.abs(M.same_steps)>1e-6?`<tr><td class="muted">Steps both runs took (same action, different cost)</td><td class="num">${fmt(k,M.same_steps)}</td></tr>`:'')+`</tbody></table>`};
-  return `<h3 style="margin:16px 0 4px">Where the extra cost came from</h3><p class="sub" style="margin:0 0 6px">${esc(C.note)}</p>
-    <div class="seg cr-seg" role="group" aria-label="Metric">${order.map(k=>`<button data-crm="${k}" aria-pressed="${k===C.primary}">${NAMES[k]}</button>`).join('')}</div>
-    ${order.map(k=>`<div class="cr-m" data-crv="${k}"${k===C.primary?'':' hidden'}>${one(k)}</div>`).join('')}`}
-document.getElementById('dBody').addEventListener('click',e=>{const b=e.target.closest('[data-crm]');if(!b)return;const root=b.closest('#dBody');root.querySelectorAll('[data-crm]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));root.querySelectorAll('[data-crv]').forEach(x=>x.hidden=x.dataset.crv!==b.dataset.crm)});
+// Run diff, drawn: both runs on one aligned step axis, and under them a waterfall of the gap building up at each
+// place they differ (credit.py). One chart answers "where did they part, and what did each parting cost".
+let DIFF=null,DIFF_M=null;
+const CR_N={usd:'Dollars',seconds:'Time',steps:'Steps'};
+const crFmt=(k,v,sign)=>{const a=Math.abs(v),t=k==='usd'?usd(a):k==='seconds'?dur(a*1000):String(Math.round(a));return (v<0?'−':sign?'+':'')+t};
+function diffChart(d,k){
+  const C=d.credit,L=d.lanes,n=L.length,host=document.getElementById('dBody'),W=Math.max(620,host.clientWidth-34),ml=66,mr=84,cw=(W-ml-mr)/Math.max(1,n);
+  const X=i=>ml+i*cw,yA=40,yB=64,lh=14,M=C&&C.metrics[k],worse=C?C.worse:null,wn=worse?worse.toUpperCase():'',bn=worse==='a'?'B':'A';
+  const col=t=>t?(HZ_C[DT[t]]||'#7d848c'):null,mark=Math.max(1.5,cw-1.2);
+  const top=126,H=M?352:104,bot=H-40;
+  let g='',hit='';
+  // divergence bands behind the lanes
+  const regs=M?M.ordered:[];
+  regs.forEach(r=>{const x0=X(r.from)-1,x1=X(r.to+1)+.2;g+=`<rect x="${x0}" y="${yA-8}" width="${Math.max(3,x1-x0)}" height="${yB+lh+8-(yA-8)}" rx="3" fill="${r.decisive?'var(--critical)':'var(--text-2)'}" opacity="${r.decisive?.13:.08}"/>`});
+  g+=`<text x="0" y="${yA+11}" class="mut" style="font-size:11.5px">Run A</text><text x="0" y="${yB+11}" class="mut" style="font-size:11.5px">Run B</text>`;
+  L.forEach(([ra,rb,cost,ta,tb,fa,fb],i)=>{const x=X(i);
+    if(ra!=null)g+=`<rect x="${x}" y="${yA}" width="${mark}" height="${lh}" rx="1.5" fill="${col(ta)}"/>`+(fa?`<rect x="${x}" y="${yA-3.5}" width="${mark}" height="2" fill="var(--critical)"/>`:'');
+    if(rb!=null)g+=`<rect x="${x}" y="${yB}" width="${mark}" height="${lh}" rx="1.5" fill="${col(tb)}"/>`+(fb?`<rect x="${x}" y="${yB+lh+1.5}" width="${mark}" height="2" fill="var(--critical)"/>`:'')});
+  if(d.divergence){const x=X(d.divergence.pair);g+=`<text x="${Math.min(x,W-mr-70)}" y="${yA-14}" style="font-size:11px;fill:var(--text);font-weight:600">the runs part here</text><line x1="${x-1.5}" x2="${x-1.5}" y1="${yA-10}" y2="${yB+lh+6}" stroke="var(--text)" stroke-width="1"/>`}
+  if(M){
+    // waterfall: cumulative extra cost, region by region in step order
+    let cum=0;const pts=regs.map(r=>{const c0=cum;cum+=r.credit;return {...r,c0,c1:cum}});
+    const lo=Math.min(0,...pts.map(q=>q.c1)),hi=Math.max(1e-9,...pts.map(q=>q.c1)),y=d3.scaleLinear().domain([lo,hi]).nice(4).range([bot,top+14]);
+    y.ticks(4).forEach(v=>{g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${ml-8}" y="${y(v)+3.5}" text-anchor="end" class="mut" style="font-size:10.5px">${crFmt(k,v)}</text>`});
+    g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--base,var(--line))"/>`;
+    g+=`<text x="${ml}" y="${top-2}" class="mut" style="font-size:11.5px">Extra ${k==='usd'?'spent':k==='seconds'?'time':'steps'} in run ${wn}, building up from left to right</text>`;
+    const big=new Set([...pts].sort((a,b)=>Math.abs(b.credit)-Math.abs(a.credit)).slice(0,3).filter(q=>Math.abs(q.credit)>1e-9));
+    let px=ml,py=y(0);
+    pts.forEach(q=>{const x0=X(q.from),x1=Math.max(x0+4,X(q.to+1)-1.2),ya=y(Math.max(q.c0,q.c1)),yb=y(Math.min(q.c0,q.c1)),neg=q.credit<0;
+      g+=`<line x1="${px}" x2="${x0}" y1="${py}" y2="${py}" stroke="var(--text-2)" stroke-width="1"/>`;
+      g+=`<rect x="${x0}" y="${ya}" width="${x1-x0}" height="${Math.max(1.5,yb-ya)}" rx="2" fill="${q.decisive?'var(--critical)':neg?'color-mix(in srgb,var(--text-2) 38%,var(--panel))':'var(--text-2)'}"/>`;
+      if(big.has(q))g+=`<text x="${(x0+x1)/2}" y="${ya-5}" text-anchor="middle" style="font-size:11.5px;font-weight:650;fill:var(--text);paint-order:stroke;stroke:var(--panel);stroke-width:3px">${crFmt(k,q.credit,true)}</text>`;
+      if(q.decisive)g+=`<text x="${Math.min((x0+x1)/2,W-mr-40)}" y="${bot+16}" text-anchor="middle" style="font-size:11px;fill:var(--critical);font-weight:600">decisive step</text>`;
+      px=x1;py=y(q.c1);
+      const tip=`<b>Steps ${q.from+1}${q.to>q.from?'–'+(q.to+1):''}</b>${q.decisive?' · holds the decisive step':''}<br>Run ${wn}: ${esc(q.worse_did)}<br>Run ${bn}: ${esc(q.better_did)}<br><b>${crFmt(k,q.credit,true)}</b> in run ${wn} · ${Math.round(100*q.share)}% of the gap`;
+      hit+=`<rect x="${x0-2}" y="${yA-8}" width="${x1-x0+4}" height="${bot-(yA-8)}" fill="transparent" data-tip="${esc(tip)}" tabindex="0"><title>Steps ${q.from+1}–${q.to+1}: ${crFmt(k,q.credit,true)} in run ${wn}</title></rect>`});
+    g+=`<line x1="${px}" x2="${W-mr}" y1="${py}" y2="${py}" stroke="var(--text-2)" stroke-width="1"/><circle cx="${W-mr}" cy="${py}" r="3.5" fill="var(--text)"/><text x="${W-mr+8}" y="${py-2}" style="font-size:14px;font-weight:700;fill:var(--text)">${crFmt(k,M.total,true)}</text><text x="${W-mr+8}" y="${py+13}" class="mut" style="font-size:10.5px">in total</text>`;
+    g+=`<text x="${ml}" y="${H-6}" class="mut" style="font-size:10.5px">step 1</text><text x="${W-mr}" y="${H-6}" text-anchor="end" class="mut" style="font-size:10.5px">step ${n}</text>`}
+  return `<div class="rm-scroll"><svg width="${W}" height="${H}" role="img" aria-label="The two runs aligned step by step, and the extra cost building up where they differ">${g}${hit}</svg></div>`}
+function creditTable(d,k){
+  const C=d.credit,M=C.metrics[k],rows=M.rows.filter(r=>Math.abs(r.credit)>1e-9),mx=Math.max(1e-9,...rows.map(r=>Math.abs(r.credit))),W=C.worse.toUpperCase(),Bn=C.worse==='a'?'B':'A';
+  if(!rows.length)return `<p class="sub">The runs differ in path but not in ${CR_N[k].toLowerCase()}.</p>`;
+  return `<table class="cr-t"><thead><tr><th>Largest differences</th><th class="num">Extra in run ${W}</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr${r.decisive?' class="cr-dec"':''}><td><b>steps ${r.from+1}${r.to>r.from?'–'+(r.to+1):''}</b>${r.decisive?' <span class="gr-s bad">decisive step</span>':''}<div class="cr-d"><i>${W}</i>${esc(r.worse_did)}</div><div class="cr-d"><i>${Bn}</i>${esc(r.better_did)}</div></td>
+      <td class="num"><b>${crFmt(k,r.credit,true)}</b><span class="cr-sh">${Math.round(100*r.share)}% of the gap</span><span class="cr-bar"><i class="${r.credit<0?'neg':''}" style="width:${100*Math.abs(r.credit)/mx}%"></i></span></td></tr>`).join('')+
+    (M.rest?`<tr><td class="muted">${M.rest.n} smaller difference${M.rest.n===1?'':'s'}</td><td class="num">${crFmt(k,M.rest.credit,true)}</td></tr>`:'')+
+    `<tr class="cr-tot"><td><b>All ${C.regions} differences together</b></td><td class="num"><b>${crFmt(k,M.total,true)}</b></td></tr>`+
+    (Math.abs(M.same_steps)>1e-6?`<tr><td class="muted">Steps both runs took (same action, different cost)</td><td class="num">${crFmt(k,M.same_steps,true)}</td></tr>`:'')+`</tbody></table>`}
 function diffCard(d){
   if(d.error)return `<div class="empty">${esc(d.error)}</div>`;
-  const R=d.runs,run=(k,r)=>`<div class="rd-run"><b>Run ${k.toUpperCase()}</b> ${esc(NAME[r.provider]||r.provider)} · ${r.steps} steps${r.grade!=null?' · grade '+r.grade:''} · ${r.fired.length?'<span class="bad">caught by '+esc(r.fired.join(', '))+'</span>':'<span class="ok">clean</span>'}<div class="sub">${esc((r.prompt||'').slice(0,140))}</div><button class="vchip" data-open-run="${esc(r.session||'')}|${esc(r.turn)}">Open run ${k.toUpperCase()}</button></div>`;
-  const line=(k,t)=>t?`<div class="vk">${k}</div><div class="vt">${t}</div>`:'';
-  const c=d.cause;
+  const R=d.runs,C=d.credit,k=DIFF_M&&C&&C.metrics[DIFF_M]?DIFF_M:(C?C.primary:null),order=C?['usd','seconds','steps'].filter(x=>C.metrics[x]):[];
+  const run=(key,r)=>`<div class="rd-run"><b>Run ${key.toUpperCase()}</b> ${esc(NAME[r.provider]||r.provider)} · ${r.steps} steps${r.grade!=null?' · grade '+r.grade:''} · ${r.fired.length?'<span class="bad">caught by '+esc(r.fired.join(', '))+'</span>':'<span class="ok">clean</span>'}<div class="sub">${esc((r.prompt||'').split('\n')[0].slice(0,120))}</div><button class="vchip" data-open-run="${esc(r.session||'')}|${esc(r.turn)}">Open run ${key.toUpperCase()}</button></div>`;
+  const line=(kk,t)=>t?`<div class="vk">${kk}</div><div class="vt">${t}</div>`:'',c=d.cause;
+  const M=C&&k?C.metrics[k]:null,wn=C?C.worse.toUpperCase():'',bn=C&&C.worse==='a'?'B':'A';
+  const title=M?(Math.abs(M.total)>1e-9?`Run ${wn} ${M.total>0?'spent':'saved'} ${crFmt(k,M.total)}${k==='steps'?' steps':''} ${M.total>0?'more than':'against'} run ${bn}, across ${C.regions} place${C.regions===1?'':'s'} where they differ`:`The runs differ in ${C.regions} place${C.regions===1?'':'s'} but not in ${CR_N[k].toLowerCase()}`):'The two runs, step by step';
+  const usedPh=new Set(d.lanes.flatMap(l=>[l[3],l[4]]).filter(Boolean).map(t=>DT[t]||'other')),anyFail=d.lanes.some(l=>l[5]||l[6]);
+  const legend=`<div class="fl-key">${Object.entries(HZ_C).filter(([kk])=>usedPh.has(kk)).map(([kk,cc])=>`<span><i style="background:${cc}"></i>${kk}</span>`).join('')}${anyFail?'<span><i style="background:var(--critical);height:2px;border-radius:0"></i>failed call</span>':''}${M?`<span><i style="background:var(--text-2);border-radius:2px"></i>extra cost at a difference</span><span><i style="background:var(--critical);border-radius:2px"></i>the difference holding the decisive step</span>`:''}</div>`;
   return `<div class="rd-runs">${run('a',R.a)}${run('b',R.b)}</div>
-  <div class="vcard rd-card">${line('VERDICT',esc(d.verdict))}${line('DIVERGE',d.divergence?esc(d.divergence.text)+'.':'The runs never diverge: same steps, same order.')}
+  <div class="dv-head"><h4>${esc(title)}</h4>${order.length>1?`<div class="seg" role="group" aria-label="Measure the gap in">${order.map(x=>`<button data-crm="${x}" aria-pressed="${x===k}">${CR_N[x]}</button>`).join('')}</div>`:''}</div>
+  ${diffChart(d,k)}${legend}
+  <p class="sub" style="margin:6px 0 12px">Top: each run's steps in order, lined up where they did the same thing; shaded bands are where they differ. Bottom: the gap building up, one bar per difference. Similarity ${Math.round(100*d.similarity)}%. ${C?'The bars add up to the whole gap; pass or fail is not split.':''}</p>
+  <div class="dv-grid"><div class="vcard rd-card">${line('VERDICT',esc(d.verdict))}${line('DIVERGE',d.divergence?esc(d.divergence.text)+'.':'The runs never diverge: same steps, same order.')}
   ${line('CAUSE',c?`run ${c.run.toUpperCase()}, step ${c.ref}: ${esc(c.why)}${c.after_divergence?' (after the runs diverged)':''}.`:'')}
-  ${line('COST',esc(d.cost.text)+'.')}${line('FIX',esc(d.fix||''))}${line('CONF',esc(d.conf_text))}</div>
-  <h3 style="margin:14px 0 4px">The two runs, step by step</h3><p class="sub" style="margin:0 0 6px">Aligned by what each step did (action and target). A grey line joins identical steps, a dashed amber line joins the same kind of step on a different target; a step alone was done by one run only. Similarity ${Math.round(100*d.similarity)}%.</p>${diffLane(d)}
-  <div class="fl-key">${Object.entries(HZ_C).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('')}<span><i style="background:var(--critical);height:2px;border-radius:0"></i>failed call</span></div>${creditBlock(d)}`}
+  ${line('COST',esc(d.cost.text)+'.')}${line('FIX',esc(d.fix||''))}${line('CONF',esc(d.conf_text))}</div><div>${C&&k?creditTable(d,k):''}</div></div>`}
+document.getElementById('dBody').addEventListener('click',e=>{const b=e.target.closest('[data-crm]');if(!b||!DIFF)return;DIFF_M=b.dataset.crm;document.getElementById('dBody').innerHTML=diffCard(DIFF)});
 async function openDiff(a,b){
   openDrawer('Run diff','<div class="empty">Aligning the two runs…</div>');
   try{const r=await fetch('/diff?a='+encodeURIComponent(a)+'&b='+encodeURIComponent(b));const d=await r.json();
-    document.getElementById('dBody').innerHTML=r.status===402?paywallHtml('fleet',true):diffCard(d)}catch(e){document.getElementById('dBody').innerHTML='<div class="empty">The diff could not be loaded.</div>'}}
+    drawer.classList.add('wide');DIFF=r.status===402?null:d;DIFF_M=null;await new Promise(z=>setTimeout(z,220));document.getElementById('dBody').innerHTML=r.status===402?paywallHtml('fleet',true):diffCard(d)}catch(e){document.getElementById('dBody').innerHTML='<div class="empty">The diff could not be loaded.</div>'}}
 document.getElementById('fleet').addEventListener('click',e=>{
   const hi=e.target.closest('[data-flhi]');if(hi){FL_HI=FL_HI===hi.dataset.flhi?null:hi.dataset.flhi;renderFleet();return}
   if(e.target.closest('[data-flall]')){FL_ALL=true;renderFleet();return}

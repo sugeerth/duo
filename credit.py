@@ -79,9 +79,10 @@ def attribute(pairs,A,B,worse,usd_a=None,usd_b=None,decisive_pair=None,top=8):
                          'worse_did':_what([W[i] for i in ws]),'better_did':_what([Bt[i] for i in bs]),'decisive':decisive_pair is not None and rr[0]<=decisive_pair<=rr[-1]})
         total=sum(r['credit'] for r in rows);gap=sum(vw)-sum(vb);raw=[r['credit'] for r in rows]  # matched rows can differ in cost too: that part is 'same steps'
         for r in rows:r['share']=round(r['credit']/total,4) if abs(total)>1e-9 else 0.0;r['credit']=round(r['credit'],4)
+        ordered=[{k:r[k] for k in ('from','to','credit','share','decisive','worse_did','better_did')} for r in rows][:120]  # in step order, for the waterfall
         rows.sort(key=lambda r:-abs(r['credit']))
         rest=rows[top:]
-        metrics[metric]={'unit':unit,'total':round(total,4),'gap':round(gap,4),'same_steps':round(gap-total,4),'rows':rows[:top],
+        metrics[metric]={'unit':unit,'total':round(total,4),'gap':round(gap,4),'same_steps':round(gap-total,4),'rows':rows[:top],'ordered':ordered,
                          'rest':{'n':len(rest),'credit':round(sum(r['credit'] for r in rest),4)} if rest else None,'check':round(sum(raw)-total,9)}
     if not metrics:return None
     primary='usd' if 'usd' in metrics else 'seconds' if any(abs(r['credit'])>0 for r in metrics['seconds']['rows']) else 'steps'
