@@ -263,6 +263,7 @@ def write_agent_session(store,title,provider,turns,model=None):
                 first=(hz or {}).get('look_first') or {};at=next((x['at'] for x in steps if x['ref']==first.get('ref')),None)
                 c=costmod.run_cost(T['calls'],model,None,[(L['start'],L['end']) for L in (r or {}).get('loops',[])],at)
                 c['ctx_max']=max((k for _,k in T['ctx']),default=None)
+                import credit;c['by']=credit.by_phase(steps,credit.step_usd(steps,c.get('per_call')))
                 ev(t1,'analysis.cost',provider,turn_id=tid,data=c,score=c.get('usd'),rationale=costmod.summary(c))
             g=guardrails.evaluate(steps,c,ctx_max=c.get('ctx_max') if c else max((k for _,k in T['ctx']),default=None))
             if g['set']:ev(t1,'analysis.guardrails',provider,turn_id=tid,data=g,count=g['violations'],rationale=guardrails.summary(g))

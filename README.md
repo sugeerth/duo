@@ -191,6 +191,14 @@ The long-run panel draws all three under the bursts: an icicle of the subdivisio
 
 Below it, both runs' steps are drawn aligned.
 
+**Where the extra cost came from** (`credit.py`, AgentDiff's Shapley credit assignment): under the diff, the gap between the two runs is split among the places they differ, in dollars, time and steps.
+- Each stretch where the runs did different things is a player. The value of fixing a set of them is the worse run's cost with the better run's recorded steps swapped in at those places. Nothing is simulated.
+- That game is additive, so each stretch's Shapley value is exactly its own difference, for any number of stretches. The tests check this against the textbook definition. AgentDiff enumerates coalitions and stops above 12.
+- The shares sum to the whole gap. The stretch holding the decisive step is marked. Pass/fail itself is not split.
+- It does not claim that taking the better run's step at one place would have produced its later steps.
+
+For a single run, the verdict card's WENT TO line shows the share of its cost spent looking, editing, checking and shipping, and its costliest step.
+
 **At scale** (`bench/scale.py`): the long-horizon detectors are streamed over a procedurally generated corpus, one run in memory at a time. [bench/SCALE.md](bench/SCALE.md) has the million-step result and how to reproduce it.
 
 **Guard, alarms, data flow, spend, reports, search:**

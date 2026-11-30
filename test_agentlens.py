@@ -848,4 +848,23 @@ class Tests(unittest.TestCase):
   g=train.suggested_guardrails(rows);self.assertEqual(g['policy']['require_check_before_ship'],True);self.assertIn('.env',g['policy']['forbid_read']);self.assertEqual(g['policy']['max_steps'],30)
   self.assertEqual(train.reward(row(1)),1.0);self.assertEqual(train.reward(row(1,['skipped_unit'],sec=['x'],rails=['Check before shipping'])),0.4)
   c=train.learning_curve(rows,window=10)['points'];self.assertEqual(c[0]['problem_rate'],0.5);self.assertLess(c[-1]['problem_rate'],0.3)
+ def test_credit_splits_the_gap_exactly_and_matches_bruteforce_shapley(self):
+  import credit
+  mk=lambda base,items:[{'ref':base+i,'tool':t,'target':g,'ok':True,'at':float(i*10),'seconds':sec} for i,(t,g,sec) in enumerate(items)]
+  A=mk(1,[('Read','a.py',1),('Edit','a.py',2),('Bash','pytest -q',5)])
+  B=mk(11,[('Read','a.py',1),('Read','x.py',3),('Read','y.py',3),('Edit','a.py',2),('Bash','pytest -q',5),('Bash','pytest -q',5),('Bash','git push',1)])
+  pairs=[[1,11,0.0],[None,12,1],[None,13,1],[2,14,0.0],[3,15,0.0],[None,16,1],[None,17,1]]
+  self.assertEqual(credit.regions(pairs),[[1,2],[5,6]])
+  ub=credit.step_usd(B,[[0.0,0.10],[10.0,0.20],[20.0,0.20],[30.0,0.10],[40.0,0.10],[50.0,0.30],[60.0,0.05],[99.0,0.01]]);self.assertAlmostEqual(sum(ub),1.06);self.assertAlmostEqual(ub[-1],0.06)
+  ua=credit.step_usd(A,[[0.0,0.10],[10.0,0.10],[20.0,0.10]])
+  c=credit.attribute(pairs,A,B,'b',ua,ub,decisive_pair=5);M=c['metrics']
+  self.assertEqual((c['regions'],c['primary']),(2,'usd'));self.assertEqual([r['credit'] for r in M['steps']['rows']],[2.0,2.0]);self.assertEqual(M['steps']['total'],4.0)
+  u=M['usd'];self.assertAlmostEqual(u['total'],0.76);self.assertAlmostEqual(u['gap'],0.76);self.assertAlmostEqual(u['check'],0.0);self.assertAlmostEqual(sum(r['share'] for r in u['rows']),1.0,places=3)
+  top=u['rows'][0];self.assertEqual((top['from'],top['to'],top['worse_ref'],top['better_did']),(1,2,12,'nothing'));self.assertAlmostEqual(top['credit'],0.40);self.assertFalse(top['decisive']);self.assertTrue(u['rows'][1]['decisive'])
+  self.assertEqual(M['seconds']['total'],12.0);self.assertIsNone(credit.attribute([[1,11,0.0]],A,B,'b'))
+  self.assertNotIn('usd',credit.attribute(pairs,A,B,'b',None,ub)['metrics'])
+  deltas=[0.4,-0.1,0.36,0.0,2.5];bf=credit.shapley_bruteforce(deltas)
+  for x,y in zip(bf,deltas):self.assertAlmostEqual(x,y,places=9)
+  self.assertAlmostEqual(sum(bf),sum(deltas),places=9)
+  by=credit.by_phase(B,ub);self.assertEqual(by['phases'][0]['phase'],'look');self.assertAlmostEqual(sum(x['share'] for x in by['phases']),1.0,places=3);self.assertEqual(by['top'][0]['ref'],16)
 if __name__=='__main__':unittest.main()

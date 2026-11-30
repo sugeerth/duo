@@ -84,6 +84,7 @@ def live_cost(turn_id,provider,lr,hz,tools=()):
     first=(hz or {}).get('look_first') or {};at=next((s.get('at') for s in tools if s.get('ref')==first.get('ref')),None)
     c=costmod.run_cost(calls,model,sum(rep) if rep else None,[(L['start'],L['end']) for L in (lr or {}).get('loops',[])],at)
     c['ctx_max']=max(ctx) if ctx else None
+    import credit;c['by']=credit.by_phase(list(tools),credit.step_usd(list(tools),c.get('per_call')))
     return c
 
 def analyse_turn(turn_id):

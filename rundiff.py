@@ -14,6 +14,7 @@ Deterministic, no model calls. The alignment is analysis.align (Needleman-Wunsch
 """
 import analysis
 import export
+import credit
 import fleet
 
 FIX_FOR={
@@ -47,7 +48,7 @@ def _fmt_s(v):
     if v is None:return '?'
     return f'{v:.0f} s' if abs(v)<120 else f'{v/60:.1f} min'
 
-def compare(ta,pa,ra,tb,pb,rb):
+def compare(ta,pa,ra,tb,pb,rb,calls_a=None,calls_b=None):
     """ta/tb: export.turns entries; pa/pb providers; ra/rb fleet rows for the two runs."""
     A,B=_steps(ta['steps'][pa]),_steps(tb['steps'][pb]);al=analysis.align(A,B)
     byA={s['ref']:s for s in A};byB={s['ref']:s for s in B};pairs=al['pairs']
@@ -84,7 +85,10 @@ def compare(ta,pa,ra,tb,pb,rb):
         fix=(f[0].upper()+f[1:]+'.' if f else 'Look at the decisive step first; no named mode applies.')+(f" At that point the better run did {cause['counterpart']}." if cause['counterpart'] else '')
     conf=('low' if not cause or cause['pair'] is None else 'medium')
     conf_text=f"{conf}: one pair is one observation, and the decisive step is read from the detectors, not replay-verified."
-    return {'verdict':verdict,'better':better if (ra['fired'] or rb['fired']) else None,'divergence':dv,'cause':cause,'cost':cost,'fix':fix,
+    # credit: the worse run when one is worse, else the one that spent more steps
+    cw=worse if (ra['fired'] or rb['fired']) and _score(ra)!=_score(rb) else ('a' if na>=nb else 'b')
+    cr=credit.attribute(pairs,A,B,cw,credit.step_usd(A,calls_a),credit.step_usd(B,calls_b),cause['pair'] if cause and cause['run']==cw else None)
+    return {'credit':cr,'verdict':verdict,'better':better if (ra['fired'] or rb['fired']) else None,'divergence':dv,'cause':cause,'cost':cost,'fix':fix,
             'conf':conf,'conf_text':conf_text,'similarity':al['similarity'],
             'lanes':[[p[0],p[1],round(p[2],2),(byA.get(p[0]) or {}).get('type'),(byB.get(p[1]) or {}).get('type'),
                       (byA.get(p[0]) or {}).get('ok') is False,(byB.get(p[1]) or {}).get('ok') is False] for p in pairs],
@@ -98,7 +102,8 @@ def snapshot(store,q):
     T=export.turns(store);ev,sp,_=export._events(store)
     if a_t not in T or b_t not in T or a_p not in T[a_t]['steps'] or b_p not in T[b_t]['steps']:return {'error':'run not found'}
     ra=fleet.run_row(a_t,a_p,T[a_t],sp.get(a_t) or {},0);rb=fleet.run_row(b_t,b_p,T[b_t],sp.get(b_t) or {},0)
-    out=compare(T[a_t],a_p,ra,T[b_t],b_p,rb)
+    costs={(e['turn_id'],e['provider']):(e.get('data') or {}).get('per_call') for e in ev if e['type']=='analysis.cost' and e.get('turn_id') in (a_t,b_t)}
+    out=compare(T[a_t],a_p,ra,T[b_t],b_p,rb,costs.get((a_t,a_p)),costs.get((b_t,b_p)))
     worse=out['cause']['run'] if out['cause'] else None
     if worse and out['cause']['ref'] is not None:
         tid,p=(a_t,a_p) if worse=='a' else (b_t,b_p)
